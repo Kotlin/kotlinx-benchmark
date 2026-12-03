@@ -1,9 +1,6 @@
 package kotlinx.benchmark
 
-import kotlinx.benchmark.internal.KotlinxBenchmarkRuntimeInternalApi
-
-@KotlinxBenchmarkRuntimeInternalApi
-abstract class BenchmarkProgress {
+internal abstract class BenchmarkProgress {
     abstract fun startSuite(suite: String)
     abstract fun endSuite(suite: String, summary: String)
 
@@ -12,8 +9,7 @@ abstract class BenchmarkProgress {
     abstract fun endBenchmarkException(suite: String, benchmark: String, error: String, stacktrace: String)
     abstract fun output(suite: String, benchmark: String, message: String)
 
-    @KotlinxBenchmarkRuntimeInternalApi
-    companion object {
+    internal companion object {
         fun create(format: String, xml: (() -> BenchmarkProgress)? = null) = when (format) {
             "xml" -> {
                 xml?.invoke() ?: IntelliJBenchmarkProgress()
@@ -25,15 +21,12 @@ abstract class BenchmarkProgress {
         }
     }
 
-    @KotlinxBenchmarkRuntimeInternalApi
-    enum class FinishStatus {
+    internal enum class FinishStatus {
         Success,
         Failure
     }
 }
-
-@KotlinxBenchmarkRuntimeInternalApi
-open class IntelliJBenchmarkProgress : BenchmarkProgress() {
+internal open class IntelliJBenchmarkProgress : BenchmarkProgress() {
     private val rootId = "[root]"
 
     override fun startSuite(suite: String) {
@@ -47,7 +40,6 @@ open class IntelliJBenchmarkProgress : BenchmarkProgress() {
             println(ijSuiteFinish(suite, currentClass, currentStatus))
         }
         println(ijLogOutput(rootId, suite, "$suite summary:\n$summary\n"))
-        println(ijLogOutput(rootId, suite, "Analysing benchmark results is not always trivial, please refer to https://github.com/Kotlin/kotlinx-benchmark/tree/master?tab=readme-ov-file#analyzing-results for details.\n"))
         println(ijSuiteFinish(rootId, suite, suiteStatus))
         println(ijSuiteFinish("", rootId, suiteStatus))
     }
@@ -88,8 +80,7 @@ open class IntelliJBenchmarkProgress : BenchmarkProgress() {
     }
 }
 
-@KotlinxBenchmarkRuntimeInternalApi
-class ConsoleBenchmarkProgress : BenchmarkProgress() {
+internal class ConsoleBenchmarkProgress : BenchmarkProgress() {
     override fun startSuite(suite: String) {
 
     }
@@ -98,7 +89,6 @@ class ConsoleBenchmarkProgress : BenchmarkProgress() {
         println()
         println("$suite summary:")
         println(summary)
-        println("Analysing benchmark results is not always trivial,\nplease refer to https://github.com/Kotlin/kotlinx-benchmark/tree/master?tab=readme-ov-file#analyzing-results for details.\n")
     }
 
     override fun startBenchmark(suite: String, benchmark: String) {

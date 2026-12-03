@@ -1,10 +1,10 @@
 package kotlinx.benchmark
 
-import kotlinx.benchmark.internal.KotlinxBenchmarkRuntimeInternalApi
 import kotlin.math.*
+import kotlin.time.Duration
+import kotlin.time.DurationUnit
 
-@KotlinxBenchmarkRuntimeInternalApi
-class ReportBenchmarksStatistics(values: DoubleArray) {
+internal class ReportBenchmarksStatistics(values: DoubleArray) {
     val values = values.sortedArray()
     val size: Int get() = values.size
 
@@ -52,8 +52,7 @@ class ReportBenchmarksStatistics(values: DoubleArray) {
         return sqrt(variance)
     }
 
-    @KotlinxBenchmarkRuntimeInternalApi
-    companion object {
+    internal companion object {
         fun createResult(
             benchmark: BenchmarkDescriptor<*>,
             params: Map<String, String>,
@@ -98,23 +97,19 @@ class ReportBenchmarksStatistics(values: DoubleArray) {
  */
 internal expect fun Double.format(precision: Int, useGrouping: Boolean = true): String
 
-@KotlinxBenchmarkRuntimeInternalApi
-fun Double.formatSignificant(precision: Int): String {
+internal fun Double.formatSignificant(precision: Int): String {
     val d = (precision - ceil(log10(this)).toInt()).coerceAtLeast(0) // display 4 significant digits
     return format(d)
 }
 
 private val zeroThreshold = 1.0 / 10.0.pow(3) / 2 // from jmh
 
-@KotlinxBenchmarkRuntimeInternalApi
-fun Double.isNaNOrZero(): Boolean = isNaN() || isApproximateZero()
+internal fun Double.isNaNOrZero(): Boolean = isNaN() || isApproximateZero()
 
-@KotlinxBenchmarkRuntimeInternalApi
-fun Double.isApproximateZero(): Boolean = this < zeroThreshold
+internal fun Double.isApproximateZero(): Boolean = this < zeroThreshold
 
-@KotlinxBenchmarkRuntimeInternalApi
 @Suppress("REDUNDANT_ELSE_IN_WHEN")
-fun Double.nanosToText(mode: Mode, unit: BenchmarkTimeUnit): String {
+internal fun Double.nanosToText(mode: Mode, unit: BenchmarkTimeUnit): String {
     val value = nanosToSample(mode, unit)
     return when (mode) {
         Mode.Throughput -> "${value.formatSignificant(6)} ops/${unit.toText()}"
@@ -123,17 +118,15 @@ fun Double.nanosToText(mode: Mode, unit: BenchmarkTimeUnit): String {
     }
 }
 
-@KotlinxBenchmarkRuntimeInternalApi
 @Suppress("REDUNDANT_ELSE_IN_WHEN")
-fun unitText(mode: Mode, unit: BenchmarkTimeUnit) = when (mode) {
+internal fun unitText(mode: Mode, unit: BenchmarkTimeUnit) = when (mode) {
     Mode.Throughput -> "ops/${unit.toText()}"
     Mode.AverageTime -> "${unit.toText()}/op"
     else -> throw UnsupportedOperationException("$mode is not supported")
 }
 
-@KotlinxBenchmarkRuntimeInternalApi
 @Suppress("REDUNDANT_ELSE_IN_WHEN")
-fun Double.sampleToText(mode: Mode, unit: BenchmarkTimeUnit): String {
+internal fun Double.sampleToText(mode: Mode, unit: BenchmarkTimeUnit): String {
     val value = this
     return when (mode) {
         Mode.Throughput -> "${value.formatSignificant(6)} ops/${unit.toText()}"
@@ -142,9 +135,8 @@ fun Double.sampleToText(mode: Mode, unit: BenchmarkTimeUnit): String {
     }
 }
 
-@KotlinxBenchmarkRuntimeInternalApi
 @Suppress("REDUNDANT_ELSE_IN_WHEN")
-fun Double.nanosToSample(mode: Mode, unit: BenchmarkTimeUnit): Double {
+internal fun Double.nanosToSample(mode: Mode, unit: BenchmarkTimeUnit): Double {
     val multiplier = unit.toMultiplier() // unit in nanos
     return when (mode) {
         Mode.Throughput -> multiplier / this
@@ -152,3 +144,35 @@ fun Double.nanosToSample(mode: Mode, unit: BenchmarkTimeUnit): Double {
         else -> throw UnsupportedOperationException("$mode is not supported")
     }
 }
+
+// Iteration results for a single thread
+internal class IterationResult(val duration: Duration, val operations: Long)
+
+// Iteration results for all threads
+internal class AggregateIterationResult(
+    val results: List<IterationResult>
+)
+
+internal fun AggregateIterationResult.nanosToText(mode: Mode, unit: BenchmarkTimeUnit): String {
+    return nanosToSample(mode, unit).sampleToText(mode, unit)
+}
+
+internal fun AggregateIterationResult.nanosToSample(mode: Mode, unit: BenchmarkTimeUnit): Double {
+    return when (mode) {
+        // The throughput is calculated as the number of operations the whole system (all threads) perform in a time unit.
+        Mode.Throughput -> results.sumOf { it.operations / it.duration.toDouble(unit.toDurationUnit()) }
+        // The average time is not inverse of throughput for multithreaded benchmark: it is still time per single operations.
+        Mode.AverageTime -> results.map { it.duration.toDouble(unit.toDurationUnit()) / it.operations }.average()
+        else -> throw UnsupportedOperationException("$mode is not supported")
+    }
+}
+
+internal fun BenchmarkTimeUnit.toDurationUnit(): DurationUnit = when (this) {
+    BenchmarkTimeUnit.MINUTES -> DurationUnit.MINUTES
+    BenchmarkTimeUnit.SECONDS -> DurationUnit.SECONDS
+    BenchmarkTimeUnit.MILLISECONDS -> DurationUnit.MILLISECONDS
+    BenchmarkTimeUnit.MICROSECONDS -> DurationUnit.MICROSECONDS
+    BenchmarkTimeUnit.NANOSECONDS -> DurationUnit.NANOSECONDS
+    else -> throw UnsupportedOperationException("$this is not supported")
+}
+

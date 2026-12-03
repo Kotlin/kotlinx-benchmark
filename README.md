@@ -60,7 +60,7 @@ dedicated to setting up benchmarking in those specific project types.
     ```kotlin
     // build.gradle.kts
     plugins {
-        id("org.jetbrains.kotlinx.benchmark") version "0.5.0"
+        id("org.jetbrains.kotlinx.benchmark") version "0.6.0-rc2"
     }
     ```
 
@@ -83,7 +83,7 @@ dedicated to setting up benchmarking in those specific project types.
         sourceSets {
             commonMain {
                 dependencies {
-                    implementation("org.jetbrains.kotlinx:kotlinx-benchmark-runtime:0.5.0")
+                    implementation("org.jetbrains.kotlinx:kotlinx-benchmark-runtime:0.6.0-rc2")
                 }
             }
         }
@@ -108,7 +108,7 @@ dedicated to setting up benchmarking in those specific project types.
     ```groovy
     // build.gradle
     plugins {
-        id 'org.jetbrains.kotlinx.benchmark' version '0.5.0'
+        id 'org.jetbrains.kotlinx.benchmark' version '0.6.0-rc2'
     }
     ```
 
@@ -131,7 +131,7 @@ dedicated to setting up benchmarking in those specific project types.
         sourceSets {
             commonMain {
                 dependencies {
-                    implementation 'org.jetbrains.kotlinx:kotlinx-benchmark-runtime:0.5.0'
+                    implementation 'org.jetbrains.kotlinx:kotlinx-benchmark-runtime:0.6.0-rc2'
                 }
             }
         }
@@ -435,23 +435,6 @@ Upon finishing benchmarks execution, the plugin prints out a summary table with 
 In addition to that table, it also saves results into a file. By default, that would be a JSON file with a format
 compatible with the format used by JMH. The format is configured using `reportFormat` option, you can read more about 
 it in the [configuration documentation](docs/configuration-options.md).
-
-While runs consisting of a few benchmarks could be analyzed without any additional tools,
-analyzing run results consisting of dozens of benchmarks could quickly become tedious.
-
-To facilitate this process, you can use [Kotlin Notebooks](https://kotlinlang.org/docs/kotlin-notebook-overview.html),
-which provides means for manipulating, analyzing and visualizing data.
-
-We prepared several notebooks demonstrating different analysis techniques using our [example](#Examples) projects.
-Namely, 
-- [Performing single run analysis](examples/simple-benchmark-analysis.ipynb)
-  ![SingleRunAnalysis](docs/notebooks-single-run-demo.png)
-- [Comparing different runs with each other](examples/compare-benchmark-runs.ipynb)
-  ![MultiRunAnalysis](docs/notebooks-multi-run-demo.png)
-- [Comparing benchmark functions from the same run with each other](examples/compare-hypothesis.ipynb)
-  ![HypothesisAnalysis](docs/notebooks-compare-hypothesis-demo.png)
-
-You can always copy these notebooks into your projects and adapt for your particular needs.
 
 ## Examples
 

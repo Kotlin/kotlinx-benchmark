@@ -9,7 +9,7 @@ import kotlin.js.Promise
 private external val benchmarkJs: dynamic
 
 @KotlinxBenchmarkRuntimeInternalApi
-fun runBenchmarks(name: String, args: Array<out String>, declareAndExecuteSuites: (SuiteExecutorBase) -> Unit) {
+public fun runBenchmarks(name: String, args: Array<out String>, declareAndExecuteSuites: (SuiteExecutorBase) -> Unit) {
     declareAndExecuteSuites(JsBenchmarkExecutor(name, args))
 }
 
@@ -30,11 +30,15 @@ private class JsBenchmarkExecutor(name: String, @Suppress("UNUSED_PARAMETER") du
 
         benchmarks.forEach { benchmark ->
             val suite = benchmark.suite
-            val config = BenchmarkConfiguration(runnerConfiguration, suite)
+            val baseConfig = BenchmarkConfiguration(runnerConfiguration, suite)
             val isAsync = benchmark.isAsync
 
             runWithParameters(suite.parameters, runnerConfiguration.params, suite.defaultParameters) { params ->
                 val id = id(benchmark.name, params)
+                val config = when (baseConfig.threads) {
+                    1 -> baseConfig
+                    else -> baseConfig.withUpdatedThreadsCount(newThreadsValue = 1)
+                }
 
                 val instance = suite.factory() // TODO: should we create instance per bench or per suite?
                 suite.parametrize(instance, params)
@@ -90,6 +94,7 @@ private class JsBenchmarkExecutor(name: String, @Suppress("UNUSED_PARAMETER") du
 
                 jsBenchmark.on("start") { _ ->
                     reporter.startBenchmark(executionName, id)
+                    reporter.output(executionName, id, "Threads: 1 (platform does not support threads)")
                     suite.setup(instance)
                 }
                 var iteration = 0

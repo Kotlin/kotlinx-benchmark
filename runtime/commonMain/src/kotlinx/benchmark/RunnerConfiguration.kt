@@ -1,9 +1,6 @@
 package kotlinx.benchmark
 
-import kotlinx.benchmark.internal.KotlinxBenchmarkRuntimeInternalApi
-
-@KotlinxBenchmarkRuntimeInternalApi
-class RunnerConfiguration(config: String) {
+internal class RunnerConfiguration(config: String) {
 
     private val values = config.lines().groupBy({
         it.substringBefore(":")
@@ -30,6 +27,8 @@ class RunnerConfiguration(config: String) {
     val outputTimeUnit = singleValueOrNull(
         "outputTimeUnit"
     ) { parseTimeUnit(it) }
+
+    val threads = singleValueOrNull("threads") { it.toInt() }
 
     private fun <T> singleValueOrNull(name: String, map: (String) -> T): T? =
         singleValueOrNull(name)?.let(map)
@@ -82,6 +81,7 @@ iterationTime: $iterationTime
 iterationTimeUnit: $iterationTimeUnit            
 outputTimeUnit: $outputTimeUnit            
 mode: $mode${compilationMode?.let { "\ncompilationMode: $it" } ?: ""}
+threads: $threads
 configurationName: $configurationName
 advanced: $advanced
 """

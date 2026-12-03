@@ -1,6 +1,5 @@
 package kotlinx.benchmark.gradle
 
-import kotlinx.benchmark.gradle.internal.KotlinxBenchmarkPluginInternalApi
 import org.gradle.api.*
 import org.gradle.api.artifacts.*
 import org.gradle.api.file.*
@@ -8,9 +7,9 @@ import org.gradle.api.tasks.*
 import org.gradle.api.tasks.compile.*
 import org.gradle.jvm.tasks.*
 import java.io.*
+import javax.inject.Inject
 
-@KotlinxBenchmarkPluginInternalApi
-fun Project.createJvmBenchmarkCompileTask(target: JvmBenchmarkTarget, compileClasspath: FileCollection) {
+internal fun Project.createJvmBenchmarkCompileTask(target: JvmBenchmarkTarget, compileClasspath: FileCollection) {
     val benchmarkBuildDir = benchmarkBuildDir(target)
     val compileTask = task<JavaCompile>(
         "${target.name}${BenchmarksPlugin.BENCHMARK_COMPILE_SUFFIX}",
@@ -25,7 +24,7 @@ fun Project.createJvmBenchmarkCompileTask(target: JvmBenchmarkTarget, compileCla
         javaCompiler.set(javaCompilerProvider())
     }
 
-    task<Jar>(
+    task<JvmBenchmarkJar>(
         "${target.name}${BenchmarksPlugin.BENCHMARK_JAR_SUFFIX}",
         depends = BenchmarksPlugin.ASSEMBLE_BENCHMARKS_TASKNAME
     ) {
@@ -38,20 +37,22 @@ fun Project.createJvmBenchmarkCompileTask(target: JvmBenchmarkTarget, compileCla
 
         duplicatesStrategy = DuplicatesStrategy.WARN
 
-        from(project.provider {
-            compileClasspath.map {
+        val archiveOperations = archiveOperations
+        from(compileClasspath.elements.map { elements ->
+            elements.mapNotNull { element ->
+                val file = element.asFile
                 when {
-                    it.isDirectory -> it
-                    it.exists() -> zipTree(it).let { tree ->
-                        if (it.name.startsWith("kotlin-stdlib-jdk")) {
-                            tree.filter { file ->
-                                !(file.toString().contains("META-INF") && file.name in listOf("module-info.class", "MANIFEST.MF"))
+                    file.isDirectory -> file
+                    file.exists() -> archiveOperations.zipTree(file).let { tree ->
+                        if (file.name.startsWith("kotlin-stdlib-jdk")) {
+                            tree.filter { entry ->
+                                !(entry.toString().contains("META-INF") && entry.name in listOf("module-info.class", "MANIFEST.MF"))
                             }
                         } else {
                             tree
                         }
                     }
-                    else -> files()
+                    else -> null
                 }
             }
         })
@@ -63,8 +64,7 @@ fun Project.createJvmBenchmarkCompileTask(target: JvmBenchmarkTarget, compileCla
     }
 }
 
-@KotlinxBenchmarkPluginInternalApi
-fun Project.createJmhGenerationRuntimeConfiguration(name: String, jmhVersion: String): Configuration {
+internal fun Project.createJmhGenerationRuntimeConfiguration(name: String, jmhVersion: String): Configuration {
     // This configuration defines classpath for JMH generator, it should have everything available via reflection
     return configurations.create("$name${BenchmarksPlugin.BENCHMARK_GENERATE_SUFFIX}CP").apply {
         isVisible = false
@@ -77,8 +77,7 @@ fun Project.createJmhGenerationRuntimeConfiguration(name: String, jmhVersion: St
     }
 }
 
-@KotlinxBenchmarkPluginInternalApi
-fun Project.createJvmBenchmarkGenerateSourceTask(
+internal fun Project.createJvmBenchmarkGenerateSourceTask(
     target: BenchmarkTarget,
     workerClasspath: FileCollection,
     compileClasspath: FileCollection,
@@ -99,8 +98,7 @@ fun Project.createJvmBenchmarkGenerateSourceTask(
     }
 }
 
-@KotlinxBenchmarkPluginInternalApi
-fun Project.createJvmBenchmarkExecTask(
+internal fun Project.createJvmBenchmarkExecTask(
     config: BenchmarkConfiguration,
     target: JvmBenchmarkTarget,
     runtimeClasspath: FileCollection
@@ -137,3 +135,8 @@ fun Project.createJvmBenchmarkExecTask(
         javaLauncher.set(javaLauncherProvider())
     }
 }
+
+internal abstract class JvmBenchmarkJar @Inject constructor(
+    @get:Internal
+    val archiveOperations: ArchiveOperations
+) : Jar()

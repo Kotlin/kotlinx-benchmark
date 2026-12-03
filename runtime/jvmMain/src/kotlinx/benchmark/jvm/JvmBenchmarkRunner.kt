@@ -1,9 +1,9 @@
 package kotlinx.benchmark.jvm
 
 import kotlinx.benchmark.*
-import kotlinx.benchmark.internal.KotlinxBenchmarkRuntimeInternalApi
 import org.openjdk.jmh.infra.*
 import org.openjdk.jmh.results.*
+import org.openjdk.jmh.results.IterationResult as JmhIterationResult
 import org.openjdk.jmh.results.format.*
 import org.openjdk.jmh.runner.*
 import org.openjdk.jmh.runner.format.*
@@ -12,8 +12,7 @@ import java.io.*
 import java.lang.management.*
 import java.util.concurrent.*
 
-@KotlinxBenchmarkRuntimeInternalApi
-fun main(args: Array<String>) {
+internal fun main(args: Array<String>) {
     val config = RunnerConfiguration(args[0].readFile())
 
     val jmhOptions = OptionsBuilder()
@@ -40,6 +39,10 @@ fun main(args: Array<String>) {
 
     config.params.forEach { (key, value) ->
         jmhOptions.param(key, *value.toTypedArray())
+    }
+
+    config.threads?.let {
+        jmhOptions.threads(it)
     }
 
     val runtimeMXBean = ManagementFactory.getRuntimeMXBean()
@@ -77,8 +80,7 @@ fun main(args: Array<String>) {
     }
 }
 
-@KotlinxBenchmarkRuntimeInternalApi
-class JmhOutputFormat(private val reporter: BenchmarkProgress, private val suiteName: String) :
+internal class JmhOutputFormat(private val reporter: BenchmarkProgress, private val suiteName: String) :
     PrintOutputFormat(System.out) {
 
     internal var lastBenchmarkStart = ""
@@ -99,6 +101,9 @@ class JmhOutputFormat(private val reporter: BenchmarkProgress, private val suite
     override fun startBenchmark(benchParams: BenchmarkParams) {
         val benchmarkId = getBenchmarkId(benchParams)
         reporter.startBenchmark(suiteName, benchmarkId)
+        reporter.output(suiteName, benchmarkId,
+            "Threads: ${benchParams.threads} (available CPU cores: ${Runtime.getRuntime().availableProcessors()})"
+        )
         lastBenchmarkStart = benchmarkId
     }
 
@@ -129,7 +134,7 @@ class JmhOutputFormat(private val reporter: BenchmarkProgress, private val suite
         benchParams: BenchmarkParams,
         params: IterationParams,
         iteration: Int,
-        data: IterationResult
+        data: JmhIterationResult
     ) {
         when (params.type) {
             IterationType.WARMUP -> println("Warm-up $iteration: ${data.primaryResult}")
@@ -164,8 +169,7 @@ private fun Collection<RunResult>.toReportBenchmarkResult(): Collection<ReportBe
 }
 */
 
-@KotlinxBenchmarkRuntimeInternalApi
-abstract class PrintOutputFormat(private val out: PrintStream, private val verbose: VerboseMode = VerboseMode.NORMAL) :
+internal abstract class PrintOutputFormat(private val out: PrintStream, private val verbose: VerboseMode = VerboseMode.NORMAL) :
     OutputFormat {
 
     override fun print(s: String) {
@@ -180,12 +184,12 @@ abstract class PrintOutputFormat(private val out: PrintStream, private val verbo
 
     override fun write(b: Int) {
         if (verbose != VerboseMode.SILENT)
-            out.print(b)
+            out.write(b)
     }
 
     override fun write(b: ByteArray) {
         if (verbose != VerboseMode.SILENT)
-            out.print(b)
+            out.write(b)
     }
 
     override fun println(s: String) {
