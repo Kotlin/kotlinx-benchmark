@@ -10,10 +10,17 @@ class MultithreadedBenchmarkTest : GradleTest() {
         expectedThreads: Int,
         threadsInConfig: Int? = null
     ) {
+        // Use either 2.3.0, or a Kotlin version used to build tests, if it is a more recent one
+        // (which is the case when running tests with Kotlin built from the HEAD).
+        val version = KotlinTestVersion.mostRecent(
+            KotlinTestVersion.Kotlin2_3_0.versionString,
+            KotlinTestVersion.overriddenVersion() ?: KotlinTestVersion.Kotlin2_3_0.versionString
+        )
+
         val runner = project(
             "multithreaded-benchmarks", true,
             /* we need a fresh Kotlin to use atomics */
-            kotlinVersion = KotlinTestVersion.Kotlin2_3_0.versionString,
+            kotlinVersion = version,
             gradleVersion = GradleTestVersion.v9_3_0
         ) {
             threadsInConfig?.let {
