@@ -1,8 +1,8 @@
 [versions]
 
 # Note: Kotlin version can be overridden by passing `-Pkotlin_version=<version>`
-kotlin = "2.2.0"
-kotlin-for-gradle-plugin = "2.2.0"
+kotlin = "2.4.21"
+kotlin-for-gradle-plugin = "2.4.21"
 kotlinx-binaryCompatibilityValidator = "0.16.2"
 kotlinx-teamInfra = "0.4.0-dev-88"
 kotlinx-serialization = "1.9.0" # the version compatible with 2.2.0

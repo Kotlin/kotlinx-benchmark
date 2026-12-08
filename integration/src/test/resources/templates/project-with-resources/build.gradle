@@ -11,7 +11,7 @@ kotlin {
         nodejs()
     }
     wasmWasi {
-        nodejs()
+        wasmtime()
     }
     js() {
         nodejs()
