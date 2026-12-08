@@ -1,27 +1,15 @@
 package kotlinx.benchmark.gradle
 
 import kotlinx.benchmark.gradle.internal.generator.Platform
+import org.gradle.api.GradleException
 import org.gradle.api.Project
-import org.gradle.api.file.RegularFile
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.internal.platform.wasm.WasmTarget
-import org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinJsBinaryMode
-import org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinJsTargetDsl
 import org.jetbrains.kotlin.gradle.targets.js.ir.ExecutableWasm
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrCompilation
-import java.io.File
+import org.jetbrains.kotlin.gradle.targets.wasm.dsl.KotlinWasmtimeDsl
 
-private fun patchWasiMjsFile(wasiMjsFile: RegularFile) {
-    val roots = File.listRoots()
-        .filter { it.canRead() }
-        .map { it.absolutePath.replace("\\","\\\\") }
-    val rootsPreopens = roots.joinToString(separator = ", ") { "'$it' : '$it'" }
-    val wasiInitializer = "new WASI({"
-    val fileContent = wasiMjsFile.asFile.readText()
-    val patchedContent = fileContent.replace(wasiInitializer, "$wasiInitializer preopens: { $rootsPreopens }, ")
-    wasiMjsFile.asFile.writeText(patchedContent)
-}
-
+@OptIn(ExperimentalWasmDsl::class)
 internal fun Project.processWasmCompilation(target: WasmBenchmarkTarget) {
     project.logger.info("Configuring benchmarks for '${target.name}' using Kotlin/Wasm")
     val compilation = target.compilation
@@ -30,27 +18,49 @@ internal fun Project.processWasmCompilation(target: WasmBenchmarkTarget) {
 
     val benchmarkCompilation = createWasmBenchmarkCompileTask(target)
     benchmarkCompilation.binaries.configureEach { binary ->
-        binary.linkTask.configure { linkTask ->
-            if (compilation.wasmTarget == WasmTarget.WASI) {
-                val mainFile = binary.mainFile
-                linkTask.doLast {
-                    patchWasiMjsFile(mainFile.get())
+        target.extension.configurations.forEach { config ->
+            when (compilation.wasmTarget) {
+                WasmTarget.WASI -> {
+                    if (compilation.target.subTargets.matching { it is KotlinWasmtimeDsl }.isEmpty()) {
+                        throw GradleException(
+                            WASM_WASI_ENVIRONMENT_SUPPORT
+                        )
+                    }
+
+                    compilation.target.subTargets
+                        .all { subTarget ->
+                            if (subTarget !is KotlinWasmtimeDsl) {
+                                throw GradleException(
+                                    WASM_WASI_ENVIRONMENT_SUPPORT
+                                )
+                            }
+
+                            val execTask = createWasmtimeBenchmarkExecTask(
+                                config,
+                                target,
+                                binary as ExecutableWasm,
+                                subTarget.wasmtimeRunArgs,
+                            )
+
+                            if (binary.mode == target.buildType) {
+                                makeBenchmarkConfigExecTask(config, target, execTask)
+                            }
+                        }
                 }
-            }
-        }
 
-        val fileToExecute = if (compilation.wasmTarget == WasmTarget.WASI)
-            @OptIn(ExperimentalWasmDsl::class)
-            if (binary.mode == KotlinJsBinaryMode.PRODUCTION)
-                (binary as ExecutableWasm).mainOptimizedFile
-            else
-                (binary as ExecutableWasm).mainFile
-        else binary.mainFileSyncPath
+                WasmTarget.JS -> {
+                    val execTask = createJsEngineBenchmarkExecTask(
+                        config,
+                        target,
+                        binary,
+                    )
 
-        target.extension.configurations.forEach {
-            val execTask = createJsEngineBenchmarkExecTask(it, target, binary, fileToExecute)
-            if (binary.mode == target.buildType) {
-                makeBenchmarkConfigExecTask(it, target, execTask)
+                    if (binary.mode == target.buildType) {
+                        makeBenchmarkConfigExecTask(config, target, execTask)
+                    }
+                }
+
+                else -> error("Unsupported Wasm target: ${compilation.wasmTarget}")
             }
         }
     }
@@ -63,7 +73,6 @@ private fun Project.createWasmBenchmarkCompileTask(target: WasmBenchmarkTarget):
         compilation.target.compilations.create(target.name + BenchmarksPlugin.BENCHMARK_COMPILATION_SUFFIX) as KotlinJsIrCompilation
 
     val kotlinTarget = compilation.target
-    check(kotlinTarget is KotlinJsTargetDsl)
 
     kotlinTarget.binaries.executable(benchmarkCompilation)
 
@@ -104,3 +113,6 @@ private fun Project.createWasmBenchmarkGenerateSourceTask(
         apiVersion.set(kotlinApiVersion(target))
     }
 }
+
+private const val WASM_WASI_ENVIRONMENT_SUPPORT =
+    "kotlinx-benchmark only supports wasmtime() environment for Kotlin/Wasm Wasi."

@@ -79,7 +79,7 @@ private object WasiEngineSupport : BenchmarkEngineSupport() {
     }
 
     override fun arguments(): Array<out String> =
-        wasiGetArguments().let { it.slice(2 .. it.lastIndex) }.toTypedArray()
+        wasiGetArguments().drop(1).toTypedArray()
 
     override fun getMeasurer(): Measurer = WasiMeasurer()
 

@@ -14,7 +14,7 @@ internal fun Project.processJsCompilation(target: JsBenchmarkTarget) {
     val benchmarkCompilation = createJsBenchmarkCompileTask(target)
     benchmarkCompilation.binaries.configureEach { binary ->
         target.extension.configurations.forEach {
-            val execTask = createJsEngineBenchmarkExecTask(it, target, binary, binary.mainFileSyncPath)
+            val execTask = createJsEngineBenchmarkExecTask(it, target, binary)
             if (binary.mode == target.buildType) {
                 makeBenchmarkConfigExecTask(it, target, execTask)
             }

@@ -25,7 +25,7 @@ kotlin {
         compilations.create("builtInExecutor") { associateWith(mainCompilation) }
     }
     wasmJs { nodejs() }
-    wasmWasi { nodejs() }
+    wasmWasi { wasmtime() }
 
     // Native targets
     @Suppress("DEPRECATION", "DEPRECATION_ERROR")

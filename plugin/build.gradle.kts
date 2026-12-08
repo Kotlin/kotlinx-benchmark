@@ -117,8 +117,8 @@ kotlin {
          */
         @Suppress("DEPRECATION", "DEPRECATION_ERROR")
         run {
-            languageVersion = KotlinVersion.KOTLIN_1_8
-            apiVersion = KotlinVersion.KOTLIN_1_8
+            languageVersion = KotlinVersion.KOTLIN_2_4
+            apiVersion = KotlinVersion.KOTLIN_2_4
         }
     }
 }

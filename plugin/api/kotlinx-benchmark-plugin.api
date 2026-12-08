@@ -117,6 +117,7 @@ public final class kotlinx/benchmark/gradle/JsBenchmarkTarget : kotlinx/benchmar
 public final class kotlinx/benchmark/gradle/JsBenchmarksExecutor : java/lang/Enum {
 	public static final field BenchmarkJs Lkotlinx/benchmark/gradle/JsBenchmarksExecutor;
 	public static final field BuiltIn Lkotlinx/benchmark/gradle/JsBenchmarksExecutor;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lkotlinx/benchmark/gradle/JsBenchmarksExecutor;
 	public static fun values ()[Lkotlinx/benchmark/gradle/JsBenchmarksExecutor;
 }
