@@ -73,24 +73,23 @@ internal constructor(
 
         configureBenchmarkTaskConventions(project, benchmarkDependencies)
 
+        extension.configurations.all {
+            // Create a lifecycle task that will depend on all benchmark execution tasks to run all benchmarks in a project
+            task<DefaultTask>(it.prefixName(RUN_BENCHMARKS_TASKNAME)) {
+                group = BENCHMARKS_TASK_GROUP
+                description = "Execute all benchmarks in a project"
+                extensions.extraProperties.set("idea.internal.test", getSystemProperty("idea.active"))
+
+                // Force all benchmarks runner to first build all benchmarks to ensure it won't spend time
+                // running some benchmarks when other will fail to compile
+                // Individual benchmarks depend on their respective building tasks for fast turnaround
+                dependsOn(assembleBenchmarks)
+            }
+        }
+
         // TODO: Design configuration avoidance
         // I currently don't know how to do it correctly yet, so materialize all tasks after project evaluation.
         afterEvaluate {
-            extension.configurations.forEach {
-                // Create a lifecycle task that will depend on all benchmark execution tasks to run all benchmarks in a project
-                task<DefaultTask>(it.prefixName(RUN_BENCHMARKS_TASKNAME)) {
-                    group = BENCHMARKS_TASK_GROUP
-                    description = "Execute all benchmarks in a project"
-                    extensions.extraProperties.set("idea.internal.test", getSystemProperty("idea.active"))
-
-                    // Force all benchmarks runner to first build all benchmarks to ensure it won't spend time
-                    // running some benchmarks when other will fail to compile
-                    // Individual benchmarks depend on their respective building tasks for fast turnaround
-                    dependsOn(assembleBenchmarks)
-                }
-
-            }
-
             processConfigurations(extension)
         }
     }
