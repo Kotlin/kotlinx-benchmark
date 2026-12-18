@@ -5,7 +5,7 @@
 The stable 0.6.0 release includes all the changes from 0.6.0-rc and 0.6.0-rc2.
 
 Additionally, includes following changes:
-- Wasm and Js executors were reworked to correctly handle engine parameters [#386](https://github.com/Kotlin/kotlinx-benchmark/pull/386)
+- Wasm and JS executors were reworked to correctly handle engine parameters [#386](https://github.com/Kotlin/kotlinx-benchmark/pull/386)
 - kotlin-reflect is no longer a runtime dependency for the plugin, it uses a version bundled with Gradle instead [#338](https://github.com/Kotlin/kotlinx-benchmark/pull/338)
 - Plugin no longer uses deprecated Gradle Configuration API [#429](https://github.com/Kotlin/kotlinx-benchmark/pull/429)
 
