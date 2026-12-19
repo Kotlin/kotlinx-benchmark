@@ -26,7 +26,7 @@ internal fun Project.processJavaSourceSet(target: JavaBenchmarkTarget) {
     createJvmBenchmarkCompileTask(target, sourceSet.runtimeClasspath)
 
     // Create a task that will execute benchmark code
-    target.extension.configurations.forEach {
+    target.extension.configurations.all {
         createJvmBenchmarkExecTask(it, target, sourceSet.runtimeClasspath)
     }
 }

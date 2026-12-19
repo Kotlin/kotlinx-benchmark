@@ -18,7 +18,7 @@ internal fun Project.processJvmCompilation(target: KotlinJvmBenchmarkTarget) {
     )
     val runtimeClasspath = compilation.output.allOutputs + compilation.runtimeDependencyFiles
     createJvmBenchmarkCompileTask(target, runtimeClasspath)
-    target.extension.configurations.forEach {
+    target.extension.configurations.all {
         createJvmBenchmarkExecTask(it, target, runtimeClasspath)
     }
 }
