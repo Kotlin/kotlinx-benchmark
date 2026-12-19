@@ -10,9 +10,9 @@
 `kotlinx-benchmark` is a toolkit for running benchmarks for multiplatform code written in Kotlin.
 It is designed to work with Kotlin/JVM, Kotlin/JS, Kotlin/Native, and Kotlin/WasmJs and WasmWasi (experimental) targets.
 
-To get started, ensure you're using Kotlin 2.2.0 or newer and the latest stable Gradle 8 release or newer.
+To get started, ensure you're using Kotlin 2.4.20 or newer and the latest stable Gradle 8 release or newer.
 However, because the Kotlin/WasmJs target is experimental and in an active development phase, it guarantees support
-only for the specific Kotlin version used to build the library. For the latest version, this is Kotlin 2.2.0.
+only for the specific Kotlin version used to build the library. For the latest version, this is Kotlin 2.4.21.
 
 ## Features
 
@@ -183,7 +183,7 @@ To run benchmarks in Kotlin/JVM:
     ```kotlin
     // build.gradle.kts
     plugins {
-        kotlin("plugin.allopen") version "2.2.0"
+        kotlin("plugin.allopen") version "2.4.21"
     }
 
     allOpen {
@@ -216,7 +216,7 @@ To run benchmarks in Kotlin/JVM:
     ```kotlin
     // build.gradle.kts
     plugins {
-        kotlin("plugin.allopen") version "2.2.0"
+        kotlin("plugin.allopen") version "2.4.21"
     }
 
     allOpen {
@@ -305,7 +305,29 @@ To run benchmarks in Kotlin/Wasm:
         }
     }
     ```
-The similar configuration could be applied to compile `WasmWasi` target.
+
+The similar configuration could be applied to compile `WasmWasi` target using `wasmtime`:
+1.  Create a Wasm target with Wasmtime execution environment:
+
+    ```kotlin
+    // build.gradle.kts
+    kotlin {
+        wasmWasi {
+            wasmtime()
+        }
+    }
+    ```
+
+2.  Register `wasmWasi` as a benchmark target:
+
+    ```kotlin
+    // build.gradle.kts
+    benchmark {
+        targets {
+            register("wasmWasi")
+        }
+    }
+    ```
 
 Note: Kotlin/Wasm is an experimental compilation target for Kotlin. It may be dropped or changed at any time. Refer to 
 [Kotlin/Wasm documentation](https://kotlinlang.org/docs/wasm-overview.html) for up-to-date information about the target stability.

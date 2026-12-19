@@ -112,13 +112,12 @@ kotlin {
                 "kotlin.RequiresOptIn",
         )
         /**
-         * Gradle 8.0 embeds Kotlin 1.8.x, so the plugin can be built against Kotlin language and API 1.8
+         * Gradle 8.14 embeds Kotlin 2.0, so the plugin can be built against Kotlin language and API 2.0
          * while remaining compatible with the minimum supported Gradle version.
          */
-        @Suppress("DEPRECATION", "DEPRECATION_ERROR")
         run {
-            languageVersion = KotlinVersion.KOTLIN_1_8
-            apiVersion = KotlinVersion.KOTLIN_1_8
+            languageVersion = KotlinVersion.KOTLIN_2_0
+            apiVersion = KotlinVersion.KOTLIN_2_0
         }
     }
 }

@@ -87,7 +87,7 @@ kotlin {
     }
     @OptIn(ExperimentalWasmDsl::class)
     wasmWasi {
-        nodejs()
+        wasmtime()
     }
 
     @OptIn(ExperimentalKotlinGradlePluginApi::class)

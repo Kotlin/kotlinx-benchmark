@@ -6,7 +6,7 @@ import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 
 plugins {
     kotlin("multiplatform")
-    kotlin("plugin.allopen") version "2.2.0"
+    kotlin("plugin.allopen") version "2.4.21"
     id("org.jetbrains.kotlinx.benchmark")
 }
 
@@ -25,7 +25,7 @@ kotlin {
         compilations.create("builtInExecutor") { associateWith(mainCompilation) }
     }
     wasmJs { nodejs() }
-    wasmWasi { nodejs() }
+    wasmWasi { wasmtime() }
 
     // Native targets
     @Suppress("DEPRECATION", "DEPRECATION_ERROR")
