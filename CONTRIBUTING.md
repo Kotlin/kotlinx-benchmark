@@ -19,6 +19,7 @@ Some examples of trivial cases:
 ## Reporting issues
 
 Please use [GitHub issues](https://github.com/Kotlin/kotlinx-benchmark/issues) for filing feature requests and bug reports.
+Check the [security policy](SECURITY.md) if you found a security vulnerability.
 
 Questions about usage and general inquiries are better suited for StackOverflow or the #benchmarks channel in KotlinLang Slack.
 
