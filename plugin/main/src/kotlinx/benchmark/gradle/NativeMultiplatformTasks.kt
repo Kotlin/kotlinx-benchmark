@@ -27,7 +27,7 @@ internal fun Project.processNativeCompilation(target: NativeBenchmarkTarget) {
     createNativeBenchmarkGenerateSourceTask(target)
 
     val benchmarkCompilation = createNativeBenchmarkCompileTask(target)
-    target.extension.configurations.forEach {
+    target.extension.configurations.all {
         createNativeBenchmarkExecTask(it, target, benchmarkCompilation)
     }
 }

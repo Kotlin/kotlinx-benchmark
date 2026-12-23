@@ -47,7 +47,7 @@ internal fun Project.processWasmCompilation(target: WasmBenchmarkTarget) {
                 (binary as ExecutableWasm).mainFile
         else binary.mainFileSyncPath
 
-        target.extension.configurations.forEach {
+        target.extension.configurations.all {
             val execTask = createJsEngineBenchmarkExecTask(it, target, binary, fileToExecute)
             if (binary.mode == target.buildType) {
                 makeBenchmarkConfigExecTask(it, target, execTask)
