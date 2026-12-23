@@ -10,7 +10,7 @@ class JvmToolchainsTest : GradleTest() {
         val runner = project(
             "kmp-with-toolchain/higher-version-than-in-gradle",
             print = false,
-            GradleTestVersion.v8_0,
+            GradleTestVersion.MinSupportedGradleVersion,
             jvmToolchain = 21
         )
         runner.runAndSucceed("benchmark") {

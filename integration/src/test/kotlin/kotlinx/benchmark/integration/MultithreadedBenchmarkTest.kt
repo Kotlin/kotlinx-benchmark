@@ -12,8 +12,6 @@ class MultithreadedBenchmarkTest : GradleTest() {
     ) {
         val runner = project(
             "multithreaded-benchmarks", true,
-            /* we need a fresh Kotlin to use atomics */
-            kotlinVersion = KotlinTestVersion.Kotlin2_3_0.versionString,
             gradleVersion = GradleTestVersion.v9_3_0
         ) {
             threadsInConfig?.let {
